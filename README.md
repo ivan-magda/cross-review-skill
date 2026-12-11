@@ -78,8 +78,8 @@ Both skills use these defaults:
 | Setting | Default |
 | --- | --- |
 | Mode | `report`: review and triage without changing the source |
-| Reviewer for a Claude author | Codex `gpt-6-astra` |
-| Reviewer for a Codex author | Claude `opus` |
+| Reviewer for a Claude author | Codex `gpt-6-astra`, or the newest available astra (e.g. `gpt-6.2-astra`) |
+| Reviewer for a Codex author | Claude `opus` (resolves to the newest Opus) |
 | Thinking / reasoning effort | Reviewer's configured default; override with `effort=...` |
 | Maximum review rounds | `1` |
 

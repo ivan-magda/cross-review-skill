@@ -15,7 +15,7 @@ Interpret these as task options, not literal CLI flags for this skill:
 | Option | Default | Override |
 | --- | --- | --- |
 | Mode | `report`: review and triage; no source changes | `fix` when the user asks to apply fixes |
-| Reviewer | Claude author → Codex `gpt-6-astra`; Codex author → Claude `opus` | An explicitly requested model from the other family |
+| Reviewer | Claude author → Codex `gpt-6-astra` or the newest available astra; Codex author → Claude `opus` | An explicitly requested model from the other family |
 | Effort | Reviewer's configured default | Explicit reasoning/thinking effort; see [CLI reference](references/cli.md) |
 | Rounds | `max-rounds=1` | A positive integer, e.g. `max-rounds=3`, in `fix` mode |
 | Scope | Branch changes plus staged, unstaged, and new untracked files | User's base, range, PR, or files |

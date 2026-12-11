@@ -15,7 +15,7 @@ Families share training data and blind spots, so agreement is not evidence of tr
 | Option | Default | Override |
 | --- | --- | --- |
 | Mode | `report`: originals unchanged | `fix` when the user authorizes edits |
-| Reviewer | Claude author → Codex `gpt-6-astra`; Codex/GPT author → Claude `opus` | Explicit model from the other family |
+| Reviewer | Claude author → Codex `gpt-6-astra` or the newest available astra; Codex/GPT author → Claude `opus` | Explicit model from the other family |
 | Effort | Reviewer's configured default | `effort=LEVEL`; see [CLI reference](references/cli.md) |
 | Rounds | `max-rounds=1` | Positive integer in fix mode, e.g. `3` |
 

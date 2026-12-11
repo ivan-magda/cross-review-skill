@@ -6,8 +6,10 @@ Run from `review_dir`, the per-round directory outside any repository that holds
 
 | Author | Reviewer CLI | Default model |
 | --- | --- | --- |
-| Claude | `codex exec` | `gpt-6-astra` |
-| Codex | `claude -p` | `opus` |
+| Claude | `codex exec` | `gpt-6-astra` or a newer astra |
+| Codex | `claude -p` | `opus` (newest Opus) |
+
+The default model is a floor, not a pin. If no model was requested and the reviewer CLI's catalog or config offers several versions of the default line (for example `gpt-6-astra` and `gpt-6.2-astra`), use the newest one that supports the requested effort without asking. Compare version numbers in the model IDs, not list order, and stay within the default line (no `-mini` or other variants). For Claude, keep the `opus` alias: it already resolves to the newest Opus. Report the model actually used.
 
 Honor an explicit model override. Changing from one model to another within the same family does not provide the requested cross-family review. For another provider, use its documented noninteractive CLI only when explicitly selected; this skill does not assume its flags.
 
@@ -34,7 +36,7 @@ Check installed help and current provider documentation when versions or model s
 ## Claude author → Codex reviewer
 
 ```sh
-review_model="gpt-6-astra"  # replace with the resolved override, if any
+review_model="gpt-6-astra"  # replace with the newest available astra or the resolved override
 effort_args=()
 if [ -n "${review_effort:-}" ]; then
   effort_args=(-c "model_reasoning_effort=\"$review_effort\"")
