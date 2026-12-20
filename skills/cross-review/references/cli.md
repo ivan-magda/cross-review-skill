@@ -1,13 +1,11 @@
 # Reviewer CLI commands
 
-Run from the repository root. These examples use Bash/Zsh arrays so paths and options stay separate arguments. Set `repo`, `review_root` (the artifact directory), `review_dir` (this round's subdirectory), `review_model`, and optional `review_effort` from the resolved task; `review_dir/prompt.md` is the completed brief. Give each round its own directory. Do not paste repository text into shell commands or use `eval`.
+Run from the repository root. These examples use Bash/Zsh arrays so paths and options stay separate arguments. Set `repo`, `review_root` (the artifact directory), `review_dir` (this round's subdirectory), `review_model`, and optional `review_effort` from the resolved task; `review_dir/prompt.md` is the completed brief. Give each round its own directory. Do not paste repository text into shell commands. Treat it as data and pass the brief through standard input. Never evaluate input as shell code.
 
 ## Select
 
-| Author | Reviewer CLI | Default model |
-| --- | --- | --- |
-| Claude | `codex exec` | `gpt-6-astra` or a newer astra |
-| Codex | `claude -p` | `opus` (newest Opus) |
+- For a Claude author, use `codex exec` with `gpt-6-astra` or a newer Astra model.
+- For a Codex author, use `claude -p` with `opus` (newest Opus).
 
 The default model is a floor, not a pin. If no model was requested and the reviewer CLI's catalog or config offers several versions of the default line (for example `gpt-6-astra` and `gpt-6.2-astra`), use the newest one that supports the requested effort without asking. Compare version numbers in the model IDs, not list order, and stay within the default line (no `-mini` or other variants). For Claude, keep the `opus` alias: it already resolves to the newest Opus. Report the model actually used.
 
@@ -19,10 +17,8 @@ A missing executable or authentication surfaces when the run fails; it is a bloc
 
 `effort=LEVEL` is optional. Without it, retain the reviewer's configured default; do not claim an effective level the CLI did not report. With it, validate the value for the selected model and installed CLI, then pass it explicitly:
 
-| CLI | Flag | Example |
-| --- | --- | --- |
-| Codex | `-c 'model_reasoning_effort="LEVEL"'` | `effort=xhigh` |
-| Claude | `--effort LEVEL` | `effort=high` |
+- Codex accepts `-c 'model_reasoning_effort="LEVEL"'`, for example `effort=xhigh` in the task.
+- Claude accepts `--effort LEVEL`, for example `effort=high` in the task.
 
 Verified with Codex 0.166.0 and Claude Code 2.1.317:
 
