@@ -14,7 +14,7 @@ npx skills add . --list
 
 In a clean project, install from the PR branch with `npx skills add https://github.com/ivan-magda/cross-review-skill/tree/<branch>` and try each skill by name. For upgrades, keep a second project on the prior version. After merging, run `npx skills update -p --source ivan-magda/cross-review-skill` there and check the paths and commit in `skills-lock.json`.
 
-Run `python3 scripts/sync-plugin.py --check` before validation. Confirm `npx skills add . --list` lists both skills once. Test the global and single-skill commands from the README. Compare staged, unstaged and untracked changes with and without the helper. Confirm the reviewer CLI requires explicit user intent and respects its own permissions.
+Run `python3 scripts/sync-plugin.py --check` before validation. Confirm `npx skills add . --list` lists both skills once. Test the global and single-skill commands from the README. Run `npx skills update -g --source ivan-magda/cross-review-skill` in a test home with the previous version and check `npx skills list -g`. Compare staged, unstaged and untracked changes with and without the helper. Confirm the reviewer CLI requires explicit user intent and respects its own permissions.
 
 Run `claude plugin marketplace add ./` and `claude plugin install cross-review@cross-review-skill` from an isolated checkout. Check both commands with `claude plugin details cross-review@cross-review-skill`.
 

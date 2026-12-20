@@ -38,6 +38,14 @@ In the plugin, invoke `/cross-review:cross-review` or `/cross-review:cross-check
 
 The plugin contains Markdown instructions. Cross-review compares Git state and copies untracked files into the review directory when the bundled helper is absent. The Skills CLI install keeps `snapshot.sh`. Both editions use your local developer tools. When you request a review, the agent runs the other provider’s CLI and shares the review material with that provider. Review confidential inputs before granting permission.
 
+### Switching from a standalone install
+
+Keep your existing setup if you want the shell helper. To update it, run `npx skills update -g --source ivan-magda/cross-review-skill` or use `-p` for a project install.
+
+If you switch to the plugin, check `npx skills list -g` and `npx skills list` for standalone copies. When Claude Code and Codex share a skill directory, remove just the two Claude Code symlinks after checking their targets. Keep the shared files in `.agents/skills/` for Codex. A Skills CLI removal can delete shared files. For independent copies, move the old Claude Code folders outside the skills directory. Restart Claude Code and check that only the two plugin commands appear.
+
+The Directory bundle requires a terminal with access to Git and the authenticated reviewer CLI. A chat session without those tools cannot run a cross-model review.
+
 ## Use cross-review
 
 Report on branch changes in Codex:
@@ -96,7 +104,7 @@ Both skills use these defaults:
 
 Cross-review covers the branch diff from the default branch's merge base, including staged, unstaged, and new untracked files. Cross-check covers the supplied material and copies the review artifacts into a separate working directory, preserving the original in report mode. Before sending confidential material to another provider, the author asks for permission.
 
-The reviewer keeps its normal tools, skills, MCP integrations, and settings. Read-only is a task instruction; Codex also uses its read-only sandbox. Cross-review compares repository snapshots before and after review, including changes that leave `git status` unchanged. The helper writes its objects to a store outside the repository and does not change the working tree, index, or refs; it does not create a checkout or restore files. It is not a security sandbox: ignored files, external side effects, and nested repository/submodule contents fall outside its coverage. Nested repositories are recorded only by their HEAD.
+The reviewer keeps its normal tools, skills, MCP integrations, and settings. Read-only is a task instruction; Codex also uses its read-only sandbox. With the Skills CLI install, cross-review compares repository snapshots before and after review, including changes that leave `git status` unchanged. The helper writes its objects to a store outside the repository and does not change the working tree, index, or refs; it does not create a checkout or restore files. It is not a security sandbox: ignored files, external side effects, and nested repository/submodule contents fall outside its coverage. Nested repositories are recorded only by their HEAD. The plugin uses a tracked diff, index entries and copies of untracked files. It cannot reconstruct omitted files from a Git tree. Report any files the agent could not capture.
 
 The author checks findings against evidence and keeps unresolved questions visible. Both skills classify findings as **MUST FIX**, **SIMPLIFY**, **UNSURE**, or **REJECTED**. Each skill lists protected categories that require evidence before rejection. Cross-check requires sources for factual claims; agreement between models is not proof.
 
