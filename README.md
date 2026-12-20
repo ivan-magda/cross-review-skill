@@ -25,7 +25,18 @@ Omit `-g` to install only in the current project. Use one `-a` option to select 
 npx skills add ivan-magda/cross-review-skill --list
 ```
 
-Both require Node.js supported by the skills CLI and the **other** model's authenticated CLI. Cross-review also uses Git (2.31+) and a POSIX shell for its repository-state helper. Cross-check needs no Git repository or helper. Neither skill installs model CLIs or changes authentication.
+For this installation method, use a Node.js version supported by the skills CLI. Both skills require the **other** model’s authenticated CLI. Cross-review also uses Git (2.31+) and a POSIX shell for its repository-state helper. Cross-check needs no Git repository or helper. Neither skill installs model CLIs or changes authentication.
+
+### Claude Code plugin
+
+```text
+/plugin marketplace add ivan-magda/cross-review-skill
+/plugin install cross-review@cross-review-skill
+```
+
+In the plugin, invoke `/cross-review:cross-review` or `/cross-review:cross-check`. The examples below use the standalone skill names. Choose one install method to avoid duplicate commands.
+
+The plugin contains Markdown instructions. Cross-review compares Git state and copies untracked files into the review directory when the bundled helper is absent. The Skills CLI install keeps `snapshot.sh`. Both editions use your local developer tools. When you request a review, the agent runs the other provider’s CLI and shares the review material with that provider. Review confidential inputs before granting permission.
 
 ## Use cross-review
 
@@ -93,6 +104,14 @@ In `fix` mode, the author applies verified corrections and runs relevant verific
 
 Neither skill treats reviewer confidence as evidence, hides CLI failures behind a clean report, or changes model families without permission. Fix mode does not authorize commits, pushes, merges, or posted comments.
 
+## Troubleshooting
+
+Check `npx skills list -g` for global skills or `claude plugin details cross-review@cross-review-skill` for the plugin. Confirm both names appear. If the reviewer fails to start, check that you can run the other provider’s CLI in the same terminal and that you have signed in.
+
+## Support
+
+[Open an issue](https://github.com/ivan-magda/cross-review-skill/issues) with the installation method, CLI versions and redacted error. Keep review artifacts and private code out of public issues.
+
 ## Contents
 
 | | Cross-review | Cross-check |
@@ -101,8 +120,8 @@ Neither skill treats reviewer confidence as evidence, hides CLI failures behind 
 | CLI commands and effort | [CLI reference](skills/cross-review/references/cli.md) | [CLI reference](skills/cross-check/references/cli.md) |
 | Reviewer brief | [Brief](skills/cross-review/references/reviewer-prompt.md) | [Brief](skills/cross-check/references/reviewer-prompt.md) |
 
-Cross-review also includes the [repository snapshot helper](skills/cross-review/scripts/snapshot.sh).
+The standalone cross-review skill also includes the [repository snapshot helper](skills/cross-review/scripts/snapshot.sh).
 
-When changing CLI flags, update both `references/cli.md` files.
+Edit the sources under `skills/`. When changing CLI flags, update both `references/cli.md` files. Run `python3 scripts/sync-plugin.py` to refresh the Markdown copies under `plugin/skills/`.
 
 [MIT license](LICENSE).

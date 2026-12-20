@@ -31,17 +31,21 @@ If the user supplies existing review comments and asks only for triage, start at
 3. For a range, pin both endpoints. For a PR, obtain its base/head SHAs and diff, and make the matching head's source available; do not judge a remote PR against unrelated local callers. Preserve any dirty checkout. If required source is unavailable, disclose the coverage gap.
 4. If the complete scope is empty, stop. For a large diff (roughly 2,000+ changed lines), group by module and make coverage explicit; do not silently truncate it or switch to a smaller scope.
 5. Create an artifact directory **outside the reviewed repository**, such as `review_root=$(mktemp -d "${TMPDIR:-/tmp}/cross-review.XXXXXX")`. Save the resolved scope, diff, untracked list, and verification summary there. Give each round its own subdirectory (`review_dir`, e.g. `$review_root/r1`). Do not create commits or stash user work to make checkpoints. Keep raw reviews available for the final report.
-6. Before each round, snapshot the repository with the bundled helper, resolved relative to this skill's directory. Use one store for all rounds:
+6. Before each round, record a snapshot. The Skills CLI install includes a helper relative to this skill’s folder. If `scripts/snapshot.sh` exists there, use one store for all rounds:
 
    ```sh
    sh /absolute/path/to/cross-review/scripts/snapshot.sh "$repo" "$review_root/store" > "$review_dir/before.txt"
    ```
 
-   It prints `HEAD INDEX TREE`: the commit, a hash of the staged entries, and a tree of the working tree content (tracked files as on disk plus nonignored untracked files), so uncommitted states stay comparable across rounds. Objects and a scratch index go to the store; the repository's working tree, index, and refs are not changed. Ignored files, external side effects, and nested-repository contents (recorded only as their HEAD) are outside coverage; an untracked nested repository without commits makes the helper fail. Disclose such gaps when they matter to the scope. If the helper is unavailable or fails, capture equivalent evidence and state any gaps.
+   It prints `HEAD INDEX TREE`: the commit, a hash of the staged entries, and a tree of the working tree content (tracked files as on disk plus nonignored untracked files), so uncommitted states stay comparable across rounds. Objects and a scratch index go to the store; the repository's working tree, index, and refs are not changed. Ignored files, external side effects, and nested-repository contents (recorded only as their HEAD) are outside coverage; an untracked nested repository without commits makes the helper fail. Disclose such gaps when they matter to the scope. The Claude plugin ships Markdown only. If the helper is absent or fails, use the following procedure and disclose any gaps.
+
+   **Git snapshot without the helper.** Use an empty store outside the repository. For each capture, record HEAD and the output of `git ls-files --stage -z`. Save `git diff --binary --no-ext-diff --no-textconv HEAD` for tracked changes. If HEAD is unborn, record that fact and save both the cached and unstaged diffs instead. Record nonignored untracked paths with `git ls-files --others --exclude-standard -z`. Preserve copies of those files under the store, including symlink targets as link text and executable bits. Do not follow symlinks. Use a fresh subdirectory per capture. Compare the saved index, tracked diff and untracked files before and after each round. For follow-up reviews, include the exact change in content between captures. If you cannot compare a file or reconstruct a change, report the limitation and do not claim full coverage.
 
 ## Review
 
 Read [CLI reference](references/cli.md) and fill [the reviewer brief](references/reviewer-prompt.md). Give the reviewer intent and scope without defending the implementation. Include actual project conventions needed for the reviewed code.
+
+Before sending confidential code or data to another provider, explain the scope and ask for permission. Wait for consent or use an approved redacted copy.
 
 Start a fresh noninteractive CLI run from the repository root. Preserve its normal tools, skills, MCP connections, and settings. **Do not narrow the tool list or enable plan/safe mode.** Read-only is the reviewer's task: tools may inspect code, history, docs, or other relevant context; they must not edit source, commit, publish, or mutate external systems. Checks that generate files need a disposable location. Codex additionally runs in a read-only sandbox that blocks all writes, so a Codex reviewer cannot run builds or tests that write; treat that as a coverage limit.
 
@@ -49,7 +53,7 @@ The reviewer must not invoke this workflow recursively. It may use relevant anal
 
 Capture output, diagnostics, exit status, and any reported model/effort; apply the CLI reference's completion checks. On authentication, model, permission, or coverage failures, report an incomplete review. Do not bypass permissions, silently change models, or label errors “No significant findings.”
 
-After the reviewer exits, take `after.txt` with the same helper and compare it with `before.txt`. If the line changed, inspect the difference (`snapshot.sh "$repo" "$review_root/store" diff BEFORE_TREE AFTER_TREE`) before trusting findings or applying fixes. It could be a concurrent edit; do not blame the reviewer automatically or revert someone else's work. Re-establish which revision was reviewed. This comparison happens **before** the author applies authorized fixes.
+After the reviewer exits, take `after.txt` with the same capture method and compare it with `before.txt`. If any recorded state changed, inspect the difference (for helper snapshots, use `snapshot.sh "$repo" "$review_root/store" diff BEFORE_TREE AFTER_TREE`) before trusting findings or applying fixes. It could be a concurrent edit; do not blame the reviewer automatically or revert someone else's work. Re-establish which revision was reviewed. This comparison happens **before** the author applies authorized fixes.
 
 ## Triage
 
@@ -74,7 +78,7 @@ In `report`, return triage and stop. In `fix`:
 
 1. Apply confirmed **MUST FIX** and behavior-preserving **SIMPLIFY** items minimally. Leave **UNSURE** and **REJECTED** unchanged. Judge the proposed remedy independently: a valid bug can have a bad suggested fix. Mention fixes that add substantial complexity or more than about ten lines; this is disclosure, not a correctness limit.
 2. Run relevant project verification after fixes. Mark an item **FIXED** only after its correction is implemented and verified. Otherwise use **SKIPPED** with its unresolved status (including “change applied; verification blocked/failed”); do not imply the work is finished.
-3. If `max-rounds > 1`, the next round reviews the fixes since the previous reviewed state (the helper's `diff` between that round's `before` tree and the new one), plus affected callers/contracts. Supply prior findings and dispositions. Reopen rejected findings only with new concrete evidence. Do not repeatedly review the unchanged original diff.
+3. If `max-rounds > 1`, the next round reviews the fixes since the previous reviewed state (the saved delta between that round's `before` tree and the new one), plus affected callers/contracts. Supply prior findings and dispositions. Reopen rejected findings only with new concrete evidence. Do not repeatedly review the unchanged original diff.
 4. Stop when a round has **no actionable findings after triage**, the round limit is reached, verification is blocked/failing, or no safe progress can be made. Unresolved **UNSURE** items remain visible; this is not proof of correctness. After the final permitted round, apply its accepted fixes and verify, but do not secretly add another review. State when those fixes have not had a subsequent independent review.
 
 The maximum counts every sequential review round, including a narrow follow-up. One round means one review followed by authorized fixes and verification. A later explicit user request may start a new review with its own limit. Do not commit, push, merge, or post PR comments merely because fix mode was requested.
