@@ -1,0 +1,21 @@
+{
+  "name": "cross-review",
+  "version": "1.0.1",
+  "description": "Cross-review checks code changes with another model family. Cross-check challenges plans, documents and hypotheses against the evidence.",
+  "author": {
+    "name": "Ivan Magda"
+  },
+  "license": "MIT",
+  "keywords": [
+    "code-review",
+    "fact-checking",
+    "claude",
+    "codex",
+    "git"
+  ],
+  "displayName": "Cross-review and cross-check",
+  "homepage": "https://github.com/ivan-magda/cross-review-skill",
+  "repository": "https://github.com/ivan-magda/cross-review-skill",
+  "documentationUrl": "https://github.com/ivan-magda/cross-review-skill#readme",
+  "supportUrl": "https://github.com/ivan-magda/cross-review-skill/issues"
+}
