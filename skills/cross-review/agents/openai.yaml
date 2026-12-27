@@ -1,4 +1,4 @@
 interface:
   display_name: "Cross-model review"
   short_description: "Independent review with evidence-based triage"
-  default_prompt: "Use $cross-review to review the current changes with another model and report only confirmed issues and useful simplifications."
+  default_prompt: "Use $cross-review on the current changes, verify each finding, and explain which issues warrant action and which remain uncertain."

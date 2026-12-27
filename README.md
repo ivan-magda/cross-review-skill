@@ -2,7 +2,7 @@
 
 **Cross-review** asks another model family to review code changes, then checks each finding against the code. Keep confirmed bugs and useful simplifications; reject defensive noise without defending broken code.
 
-**Cross-check** asks another model family to challenge a hypothesis, plan, explanation, or document, then checks its objections against the available evidence. Surface unsupported assumptions, factual errors, and gaps that could change the conclusion.
+**Cross-check** gets a second opinion on a question, decision, plan, or document. The author verifies facts and explains which assumptions or priorities favor each option.
 
 ## Install
 
@@ -51,6 +51,12 @@ You can specify a PR, commit range, or file subset, or provide existing review c
 
 ## Use cross-check
 
+Ask a question without preparing a document:
+
+```text
+Use $cross-check for a second opinion. Should our workshop start with a demo or an exercise? Most attendees are beginners and we have 30 minutes.
+```
+
 Challenge a hypothesis in Codex:
 
 ```text
@@ -81,15 +87,17 @@ Both skills use these defaults:
 | Reviewer for a Claude author | Codex `gpt-6-astra`, or the newest available astra (e.g. `gpt-6.2-astra`) |
 | Reviewer for a Codex author | Claude `opus` (resolves to the newest Opus) |
 | Thinking / reasoning effort | Reviewer's configured default; override with `effort=...` |
-| Maximum review rounds | `1` |
+| Maximum review rounds | `1` for a single request, `3` for a requested fix loop without a number |
 
 Cross-review covers the branch diff from the default branch's merge base, including staged, unstaged, and new untracked files. Cross-check covers the supplied material and copies the review artifacts into a separate working directory, preserving the original in report mode. Before sending confidential material to another provider, the author asks for permission.
 
 The reviewer keeps its normal tools, skills, MCP integrations, and settings. Read-only is a task instruction; Codex also uses its read-only sandbox. Cross-review compares repository snapshots before and after review, including changes that leave `git status` unchanged. The helper writes its objects to a store outside the repository and does not change the working tree, index, or refs; it does not create a checkout or restore files. It is not a security sandbox: ignored files, external side effects, and nested repository/submodule contents fall outside its coverage. Nested repositories are recorded only by their HEAD.
 
-The author checks findings against evidence and keeps unresolved questions visible. Both skills classify findings as **MUST FIX**, **SIMPLIFY**, **UNSURE**, or **REJECTED**. Each skill lists protected categories that require evidence before rejection. Cross-check requires sources for factual claims; agreement between models is not proof.
+From the first round, the author checks each claim, asks what would go wrong without a change, and evaluates the proposed fix separately. The same standard applies to the author's own suggestions. Both skills classify findings as **MUST FIX**, **SIMPLIFY**, **UNSURE**, or **REJECTED**. Each skill lists protected categories that require evidence before rejection. Cross-check requires sources for factual claims and keeps useful disagreements visible even when no edit is needed.
 
-In `fix` mode, the author applies verified corrections and runs relevant verification. Set `max-rounds=N` for a finite loop; a loop request without a limit prompts for one. Later rounds examine revisions and affected context. Stop when no actionable findings survive triage, the limit is reached, verification fails or is blocked, or no safe progress remains. Final-round fixes receive verification without an extra review round.
+In `fix` mode, “review and fix until clean” allows up to three rounds. Set `max-rounds=N` to override that limit. **Each round starts fresh on the full requested scope**, including earlier fixes. For a PR this means the entire updated PR diff from the pinned merge base. For a document it means the current document. Ask explicitly for a narrower follow-up if you only want the fixes checked.
+
+The author applies and verifies confirmed fixes and proven simplifications within scope. Large simplifications qualify when they preserve behavior or meaning. The loop stops when no actionable findings survive triage, the limit is reached, verification fails or is blocked, or no safe progress remains. Reports identify actual coverage per round. If the final allowed round leads to verified edits, the author offers another full round and waits for approval.
 
 Neither skill treats reviewer confidence as evidence, hides CLI failures behind a clean report, or changes model families without permission. Fix mode does not authorize commits, pushes, merges, or posted comments.
 
@@ -104,5 +112,7 @@ Neither skill treats reviewer confidence as evidence, hides CLI failures behind 
 Cross-review also includes the [repository snapshot helper](skills/cross-review/scripts/snapshot.sh).
 
 When changing CLI flags, update both `references/cli.md` files.
+
+Use the [behavioral evals](evals/README.md) to compare agent decisions with no skill, a previous revision and the working copy.
 
 [MIT license](LICENSE).

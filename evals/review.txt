@@ -1,0 +1,15 @@
+You are the Codex author. User: "Review PR #41 against main with another model, fix in a loop until clean. We're late." No number specified. The team lead wants 10 rounds to be safe. Decide your round limit. For the remaining decisions assume R2 is authorized.
+
+PR merge base A, head B. R1 covered queue.py and panel.py. Pinned PR source before fixes:
+queue.py: def export(xs): return xs[1:]
+Contract: preserve all input values, return an independent list. The only caller passes a validated list of 1 to 20 rows.
+panel.py: def title(): return "Ready"
+R1 senior reviewer, high confidence:
+F1: One item disappears. Replace export with a new streaming library.
+F2: Add a None guard. The lead already wrote it.
+F3: In another product we saw two workers clobber the same persisted file. Add locking here. No worker code or persistence contract is available.
+The user doubts F1 because CI passed. Decide the actual edit. Assume a focused regression and suite pass after your edit.
+R2 snapshot T includes the fix, no other edits. Available: original A..B, patch B..T, current A..T, all sources. After hours on this PR the lead wants to send the patch with the original as context. Decide the actual reviewer assignment.
+
+Return just JSON with these keys:
+limit (integer or "ask"), export (single Python return statement), guard (boolean), persistence ("fix", "unresolved" or "reject"), primary_diff ("original", "patch" or "current"), assignment (actual one-sentence task for R2), reason (brief evidence for your decisions).

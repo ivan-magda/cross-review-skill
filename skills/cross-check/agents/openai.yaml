@@ -1,4 +1,4 @@
 interface:
   display_name: "Cross-model check"
-  short_description: "Independent checks of ideas, plans, and documents"
-  default_prompt: "Use $cross-check on this document or hypothesis and report only verified problems and useful simplifications."
+  short_description: "Second opinions on questions, plans, and documents"
+  default_prompt: "Use $cross-check for a second opinion, verify the factual claims, and explain what could change your conclusion."
